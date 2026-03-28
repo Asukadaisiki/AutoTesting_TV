@@ -1,0 +1,31 @@
+version: 1.0.0
+metadata:
+  owner: team_or_person
+  scope:
+    - osd_menu_test
+    - factory_reset_test
+    - user_reset_test
+popups:
+  - popup_id: example_popup_id
+    name_zh: 示例弹窗
+    popup_type: confirm_dialog
+    blocking: true
+    trigger_contexts:
+      - entering_factory_reset
+    detect_rules:
+      keywords_any:
+        - 确认
+        - 取消
+      layout_features:
+        - center_dialog
+        - dual_button
+    preferred_action: OK
+    dismiss_actions:
+      - BACK
+    successor_states:
+      on_confirm: next_state_after_confirm
+      on_cancel: previous_state
+    evidence_requirements:
+      - dialog_screenshot
+    notes:
+      - 新增弹窗时必须补充识别规则与恢复动作

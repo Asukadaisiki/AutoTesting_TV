@@ -1,0 +1,28 @@
+version: 1.0.0
+metadata:
+  owner: team_or_person
+controls:
+  - control_id: example_toggle_control
+    name_zh: 示例开关
+    control_type: toggle
+    host_state_id: example_state_id
+    detect_rules:
+      label_keywords:
+        - 开
+        - 关
+      visual_features:
+        - right_side_toggle
+    value_space:
+      values:
+        - on
+        - off
+      default_value: off
+    action_rules:
+      toggle_action: OK
+      precondition: focus_on_target_control
+    pass_criteria:
+      - value_changes_after_toggle
+      - ui_feedback_present
+    evidence_requirements:
+      - screenshot_before_action
+      - screenshot_after_action

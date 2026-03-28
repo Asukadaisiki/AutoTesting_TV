@@ -1,0 +1,74 @@
+version: 1.0.0
+metadata:
+  owner: pilot_team
+  model_scope:
+    board_model: PILOT-BOARD-A
+    software_branch: tvos_mainline_r1
+    osd_language: zh-CN
+states:
+  - state_id: settings_home
+    name_zh: 设置首页
+    state_type: page
+    scope: osd_menu_test
+    description: 进入设置后的顶层页面
+    detect_rules:
+      keywords_any:
+        - 设置
+        - 图像
+        - 声音
+      layout_features:
+        - left_navigation_list
+        - right_content_panel
+      cv_signals:
+        - focus_box_present
+      frame_behavior:
+        stable_ui: true
+    allowed_actions:
+      - UP
+      - DOWN
+      - LEFT
+      - RIGHT
+      - OK
+      - BACK
+    successor_states:
+      - picture_settings_home
+      - sound_settings_home
+      - system_settings_home
+    blocking: false
+    confidence_threshold: 0.85
+    recovery_policy:
+      - BACK
+      - HOME
+    evidence_requirements:
+      - screenshot_before_action
+      - screenshot_after_action
+  - state_id: factory_reset_confirm_dialog
+    name_zh: 工厂复位确认框
+    state_type: popup
+    scope: factory_reset_test
+    description: 点击工厂复位入口后出现的确认弹窗
+    detect_rules:
+      keywords_any:
+        - 恢复出厂设置
+        - 是否继续
+        - 确认
+        - 取消
+      layout_features:
+        - center_dialog
+        - dual_button
+      cv_signals:
+        - button_focus_present
+    allowed_actions:
+      - LEFT
+      - RIGHT
+      - OK
+      - BACK
+    successor_states:
+      - reset_progress
+      - factory_reset_entry_page
+    blocking: true
+    confidence_threshold: 0.90
+    recovery_policy:
+      - BACK
+    evidence_requirements:
+      - dialog_screenshot

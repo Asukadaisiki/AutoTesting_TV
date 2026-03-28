@@ -1,0 +1,28 @@
+version: 1.0.0
+metadata:
+  owner: team_or_person
+assertions:
+  - assertion_id: example_assertion_id
+    scope: osd_menu_test
+    title: 示例断言
+    description: 描述此断言的裁决目标
+    trigger_state_id: example_state_id
+    success_conditions:
+      - type: ui_text_present
+        value: 目标关键词
+      - type: state_reached
+        value: expected_state_id
+    fail_conditions:
+      - type: timeout
+        value_sec: 5
+      - type: unrecoverable_popup
+        value: true
+    timeout_sec: 5
+    severity: major
+    review_policy:
+      needs_manual_review_when:
+        - confidence_below_0_8
+        - evidence_conflict
+    evidence_requirements:
+      - screenshot_after_action
+      - last_5_actions

@@ -1,0 +1,73 @@
+version: 1.0.0
+case_id: OSD-PICTURE-BACKLIGHT-001
+title: OSD 菜单进入图像设置并切换背光模式
+scope: osd_menu_test
+priority: P0
+language: zh-CN
+target_model:
+  board_model: PILOT-BOARD-A
+  software_branch: tvos_mainline_r1
+  osd_language: zh-CN
+preconditions:
+  - tv_booted_to_home
+  - no_blocking_popup
+  - camera_ready
+  - remote_ini_loaded
+initial_state_id: home_page
+goal_state_id: picture_backlight_page
+allowed_actions:
+  - MENU
+  - UP
+  - DOWN
+  - LEFT
+  - RIGHT
+  - OK
+  - BACK
+navigation_strategy:
+  mode: goal_driven
+  fallback_order:
+    - rules_fast_path
+    - ai_tool_fallback
+steps:
+  - step_id: step_01
+    objective: enter_settings_home
+    expected_state_id: settings_home
+    assertions:
+      - assert_settings_page_visible
+  - step_id: step_02
+    objective: navigate_to_picture_settings
+    expected_state_id: picture_settings_home
+    assertions:
+      - assert_picture_settings_visible
+  - step_id: step_03
+    objective: navigate_to_backlight
+    expected_state_id: picture_backlight_page
+    assertions:
+      - assert_backlight_item_focused
+  - step_id: step_04
+    objective: toggle_backlight_mode
+    expected_state_id: picture_backlight_page
+    assertions:
+      - assert_backlight_value_changed
+recovery_policy:
+  known_popup:
+    - use_popup_dictionary
+  unknown_state:
+    - BACK
+    - HOME
+    - retry_once
+    - needs_manual_review
+ai_policy:
+  on_low_confidence: true
+  on_unknown_state: true
+  on_next_step_ambiguity: false
+evidence_requirements:
+  screenshots:
+    - before_case
+    - after_step_01
+    - after_step_04
+  ai_records:
+    - when_ai_invoked
+reporting:
+  schema: schemas/test_report.schema.json
+  needs_manual_review_default: false

@@ -1,0 +1,52 @@
+version: 1.0.0
+metadata:
+  owner: pilot_team
+  scope:
+    - osd_menu_test
+    - factory_reset_test
+    - user_reset_test
+popups:
+  - popup_id: cec_auto_switch_tip
+    name_zh: CEC 自动切换提示框
+    popup_type: info_dialog
+    blocking: true
+    trigger_contexts:
+      - hdmi_hotplug
+    detect_rules:
+      keywords_any:
+        - CEC
+        - 切换
+        - 是否允许
+      layout_features:
+        - center_dialog
+    preferred_action: BACK
+    dismiss_actions:
+      - BACK
+      - OK
+    successor_states:
+      on_confirm: hdmi_switch_state
+      on_cancel: previous_state
+    evidence_requirements:
+      - dialog_screenshot
+  - popup_id: factory_reset_confirm_dialog
+    name_zh: 工厂复位确认框
+    popup_type: confirm_dialog
+    blocking: true
+    trigger_contexts:
+      - entering_factory_reset
+    detect_rules:
+      keywords_any:
+        - 恢复出厂设置
+        - 确认
+        - 取消
+      layout_features:
+        - center_dialog
+        - dual_button
+    preferred_action: OK
+    dismiss_actions:
+      - BACK
+    successor_states:
+      on_confirm: reset_progress
+      on_cancel: factory_reset_entry_page
+    evidence_requirements:
+      - dialog_screenshot

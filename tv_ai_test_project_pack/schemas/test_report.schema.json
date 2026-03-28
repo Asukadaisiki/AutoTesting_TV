@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TV AI Blackbox Test Report",
+  "type": "object",
+  "required": [
+    "report_version",
+    "case_id",
+    "scope",
+    "result",
+    "timeline",
+    "assertions",
+    "evidence"
+  ],
+  "properties": {
+    "report_version": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "osd_menu_test",
+        "factory_reset_test",
+        "user_reset_test"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "board_model": {
+          "type": "string"
+        },
+        "software_branch": {
+          "type": "string"
+        },
+        "osd_language": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "ended_at": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "execution_mode": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "needs_manual_review"
+      ]
+    },
+    "needs_manual_review": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ts_ms",
+          "event_type"
+        ],
+        "properties": {
+          "ts_ms": {
+            "type": "integer"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "state_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "assertion_id",
+          "status"
+        ],
+        "properties": {
+          "assertion_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "needs_manual_review"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "serial_logs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action_trace": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ai_records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "report_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "failure_classification": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

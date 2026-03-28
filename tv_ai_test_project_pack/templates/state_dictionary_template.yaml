@@ -1,0 +1,47 @@
+version: 1.0.0
+metadata:
+  owner: team_or_person
+  model_scope:
+    board_model: BOARD-XXX
+    software_branch: BRANCH-XXX
+    osd_language: zh-CN
+states:
+  - state_id: example_state_id
+    name_zh: 示例页面
+    state_type: page
+    scope: osd_menu_test
+    description: 当前状态的业务说明
+    detect_rules:
+      keywords_any:
+        - 关键词1
+        - 关键词2
+      layout_features:
+        - top_title_bar
+        - left_navigation_list
+      cv_signals:
+        - focus_box_present
+      frame_behavior:
+        stable_ui: true
+      serial_hints:
+        - optional_serial_hint
+    allowed_actions:
+      - UP
+      - DOWN
+      - LEFT
+      - RIGHT
+      - OK
+      - BACK
+      - HOME
+    successor_states:
+      - next_state_a
+      - next_state_b
+    blocking: false
+    confidence_threshold: 0.85
+    recovery_policy:
+      - BACK
+      - HOME
+    evidence_requirements:
+      - screenshot_before_action
+      - screenshot_after_action
+    notes:
+      - 仅作模板示例

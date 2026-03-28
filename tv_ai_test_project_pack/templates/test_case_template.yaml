@@ -1,0 +1,58 @@
+version: 1.0.0
+case_id: CASE-EXAMPLE-001
+title: 示例用例标题
+scope: osd_menu_test
+priority: P0
+language: zh-CN
+target_model:
+  board_model: BOARD-XXX
+  software_branch: BRANCH-XXX
+  osd_language: zh-CN
+preconditions:
+  - tv_booted_to_home
+  - remote_ini_loaded
+  - camera_ready
+initial_state_id: home_page
+goal_state_id: target_state_id
+allowed_actions:
+  - MENU
+  - UP
+  - DOWN
+  - LEFT
+  - RIGHT
+  - OK
+  - BACK
+  - HOME
+navigation_strategy:
+  mode: goal_driven
+  fallback_order:
+    - rules_fast_path
+    - ai_tool_fallback
+steps:
+  - step_id: step_01
+    objective: enter_target_page
+    expected_state_id: target_state_id
+    assertions:
+      - assert_target_page_visible
+recovery_policy:
+  known_popup:
+    - use_popup_dictionary
+  unknown_state:
+    - BACK
+    - HOME
+    - retry_once
+    - needs_manual_review
+ai_policy:
+  on_low_confidence: true
+  on_unknown_state: true
+  on_next_step_ambiguity: true
+evidence_requirements:
+  screenshots:
+    - before_case
+    - after_each_major_step
+    - on_failure
+  ai_records:
+    - when_ai_invoked
+reporting:
+  schema: schemas/test_report.schema.json
+  needs_manual_review_default: false

@@ -1,0 +1,30 @@
+version: 1.0.0
+metadata:
+  owner: team_or_person
+  scope: osd_menu_test
+menu_tree:
+  root_state_id: home_page
+  nodes:
+    - state_id: home_page
+      name_zh: 主页
+      entry_action: HOME
+      children:
+        - settings_home
+      navigation_rules:
+        to_child_default:
+          sequence:
+            - MENU
+    - state_id: settings_home
+      name_zh: 设置首页
+      parent_state_id: home_page
+      siblings_order:
+        - picture_settings
+        - sound_settings
+        - system_settings
+      scroll_behavior:
+        mode: vertical_list
+        wrap: false
+      focus_rules:
+        default_focus: picture_settings
+        move_next: DOWN
+        move_prev: UP

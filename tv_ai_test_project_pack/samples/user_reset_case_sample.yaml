@@ -1,0 +1,72 @@
+version: 1.0.0
+case_id: RESET-USER-001
+title: 用户复位完成后恢复默认状态校验
+scope: user_reset_test
+priority: P0
+language: zh-CN
+target_model:
+  board_model: PILOT-BOARD-A
+  software_branch: tvos_mainline_r1
+  osd_language: zh-CN
+preconditions:
+  - tv_booted_to_home
+  - camera_ready
+  - remote_ini_loaded
+initial_state_id: home_page
+goal_state_id: default_home_page
+allowed_actions:
+  - MENU
+  - UP
+  - DOWN
+  - LEFT
+  - RIGHT
+  - OK
+  - BACK
+  - HOME
+navigation_strategy:
+  mode: goal_driven
+  fallback_order:
+    - rules_fast_path
+    - ai_tool_fallback
+steps:
+  - step_id: step_01
+    objective: navigate_to_user_reset_entry
+    expected_state_id: user_reset_entry_page
+    assertions:
+      - assert_user_reset_entry_visible
+  - step_id: step_02
+    objective: confirm_user_reset
+    expected_state_id: user_reset_confirm_dialog
+    assertions:
+      - assert_user_reset_dialog_visible
+  - step_id: step_03
+    objective: wait_for_reset_progress
+    expected_state_id: reset_progress
+    assertions:
+      - assert_reset_progress_detected
+  - step_id: step_04
+    objective: wait_for_recovery_complete
+    expected_state_id: default_home_page
+    assertions:
+      - assert_user_defaults_restored
+recovery_policy:
+  known_popup:
+    - use_popup_dictionary
+  unknown_state:
+    - collect_evidence_and_stop
+    - needs_manual_review
+ai_policy:
+  on_low_confidence: true
+  on_unknown_state: true
+  on_next_step_ambiguity: true
+evidence_requirements:
+  screenshots:
+    - before_case
+    - user_reset_confirm_dialog
+    - reset_progress_detected
+    - post_recovery_state
+  ai_records:
+    - when_ai_invoked
+reporting:
+  schema: schemas/test_report.schema.json
+  needs_manual_review_default: false
