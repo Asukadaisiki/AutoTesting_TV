@@ -89,6 +89,8 @@ AI 在本项目中不是常驻控制器，而是一个按需调用的工具。
 
 ### 直接开发文档
 
+- `AGENTS.md`：仓库级开发与协作规范
+- `docs/project_execution_log.md`：项目执行日志，用于 AI 和人工恢复上下文
 - `docs/superpowers/specs/2026-03-28-single-screen-tv-automation-design.md`：当前需求设计稿
 - `docs/superpowers/plans/2026-03-28-single-screen-tv-automation.md`：可直接执行的开发计划
 

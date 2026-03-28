@@ -5,6 +5,7 @@
 ## 文档入口
 
 - 总览入口：`docs/README.md`
+- 仓库协作规范：`AGENTS.md`
 - 项目说明：`docs/project/`
 - 参考资料：`docs/reference/`
 - 设计与计划：`docs/superpowers/`

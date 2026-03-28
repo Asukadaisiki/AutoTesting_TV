@@ -4,9 +4,9 @@
 
 **Goal:** 构建一个基于 C 的 Windows exe，支持遥控器 ini 导入、单屏拍摄、规则状态机执行和按需 AI 工具调用。
 
-**Architecture:** 系统由配置加载、设备接入、规则识别、流程状态机、AI 适配和报告输出 6 个模块组成。主流程优先使用规则和状态机，AI 只在低置信度或下一步难以判定时提供辅助判断。
+**Architecture:** 系统由配置加载、统一日志、设备接入、规则识别、流程状态机、AI 适配和报告输出组成。主流程优先使用规则和状态机，AI 只在低置信度或下一步难以判定时提供辅助判断，所有关键节点统一写入日志。
 
-**Tech Stack:** C11、CMake、Windows API、摄像头后端封装、YAML/INI 配置解析、可选 HTTP AI 适配层
+**Tech Stack:** C11、CMake、Windows API、摄像头后端封装、YAML/INI 配置解析、统一 logger 封装、可选 HTTP AI 适配层
 
 ---
 
@@ -19,7 +19,10 @@
 - Create: `src/app/app.c`
 - Create: `src/app/cli.h`
 - Create: `src/app/cli.c`
+- Create: `src/common/logger.h`
+- Create: `src/common/logger.c`
 - Create: `tests/test_cli.c`
+- Create: `tests/test_logger.c`
 
 - [ ] **Step 1: 写一个失败的 CLI 测试**
 
@@ -85,17 +88,62 @@ int main(int argc, const char **argv) {
 }
 ```
 
-- [ ] **Step 5: 重新运行测试**
+- [ ] **Step 5: 写一个失败的 logger 测试并补统一日志封装骨架**
 
-Run: `cmake --build build && ctest --test-dir build -R test_cli --output-on-failure`
+```c
+#include <assert.h>
+#include "common/logger.h"
 
-Expected: `100% tests passed`
+int main(void) {
+    LoggerConfig cfg = {
+        .log_dir = "artifacts/logs",
+        .enable_console = 0,
+        .min_level = LOG_LEVEL_INFO
+    };
+    assert(logger_init(&cfg) == 0);
+    logger_info("test", "logger initialized");
+    logger_close();
+    return 0;
+}
+```
 
-- [ ] **Step 6: Commit**
+```c
+typedef struct LoggerConfig {
+    const char *log_dir;
+    int enable_console;
+    int min_level;
+} LoggerConfig;
+
+int logger_init(const LoggerConfig *config);
+void logger_info(const char *module, const char *fmt, ...);
+void logger_warn(const char *module, const char *fmt, ...);
+void logger_error(const char *module, const char *fmt, ...);
+void logger_close(void);
+```
+
+```c
+LoggerConfig log_cfg = {
+    .log_dir = "artifacts/logs",
+    .enable_console = 1,
+    .min_level = LOG_LEVEL_INFO
+};
+if (logger_init(&log_cfg) != 0) {
+    return 3;
+}
+logger_info("app", "application started");
+```
+
+- [ ] **Step 6: 重新运行测试**
+
+Run: `cmake --build build && ctest --test-dir build -R "test_cli|test_logger" --output-on-failure`
+
+Expected: `2 tests passed`
+
+- [ ] **Step 7: Commit**
 
 ```bash
-git add CMakeLists.txt src/main.c src/app/app.h src/app/app.c src/app/cli.h src/app/cli.c tests/test_cli.c
-git commit -m "chore: scaffold c executable and cli"
+git add CMakeLists.txt src/main.c src/app/app.h src/app/app.c src/app/cli.h src/app/cli.c src/common/logger.h src/common/logger.c tests/test_cli.c tests/test_logger.c
+git commit -m "chore: scaffold c executable, cli, and logger"
 ```
 
 ### Task 2: 实现遥控器 INI 导入
@@ -155,11 +203,14 @@ const char *remote_ini_get_code(const RemoteConfig *cfg, const char *key_name);
 ```c
 RemoteConfig remote = {0};
 if (remote_ini_load(opts->remote_path, &remote) != 0) {
+    logger_error("config", "failed to load remote ini: %s", opts->remote_path);
     return APP_ERR_REMOTE_CONFIG;
 }
 if (remote_ini_get_code(&remote, "MENU") == NULL) {
+    logger_error("config", "required key missing: MENU");
     return APP_ERR_REMOTE_MISSING_KEY;
 }
+logger_info("config", "remote ini loaded, brand=%s", remote.brand);
 ```
 
 - [ ] **Step 5: 重新运行测试**
@@ -226,11 +277,14 @@ const char *screenshot_build_path(const char *root_dir, const char *label, int s
 ```c
 FrameBuffer frame = {0};
 if (camera_capture_open() != 0) {
+    logger_error("camera", "failed to open camera");
     return APP_ERR_CAMERA_OPEN;
 }
 if (camera_capture_grab(&frame) != 0) {
+    logger_error("camera", "failed to grab frame");
     return APP_ERR_CAMERA_GRAB;
 }
+logger_info("camera", "frame captured: %dx%d", frame.width, frame.height);
 report_save_frame("before_case", &frame);
 ```
 
@@ -304,8 +358,10 @@ const char *planner_next_action(const PlannerContext *ctx);
 ```c
 RecognizedState state = {0};
 state_recognizer_run(&frame, &state);
+logger_info("vision", "recognized state=%s confidence=%.2f", state.state_id, state.confidence);
 planner_on_state(&planner, state.state_id, state.confidence);
 const char *action = planner_next_action(&planner);
+logger_info("planner", "next action=%s", action);
 ir_send_key(&remote, action);
 ```
 
@@ -368,8 +424,10 @@ int report_write_json(const char *output_path, const TestReport *report);
 
 ```c
 if (ai_should_invoke(&policy, state.confidence, state_is_unknown(&state), planner_is_ambiguous(&planner))) {
+    logger_warn("ai", "invoking ai fallback, confidence=%.2f", state.confidence);
     ai_request_decision(image_path, context_json, response_buf, sizeof(response_buf));
     report_append_ai_record(&report, response_buf);
+    logger_info("ai", "ai response recorded");
 }
 ```
 
@@ -436,6 +494,7 @@ git commit -m "docs: align samples and development entry"
 ### Spec coverage
 
 - `C + exe`：Task 1 覆盖
+- `统一日志封装`：Task 1 覆盖
 - `INI 红外导入`：Task 2 覆盖
 - `单屏拍摄`：Task 3 覆盖
 - `规则状态机`：Task 4 覆盖
